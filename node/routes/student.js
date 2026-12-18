@@ -1,40 +1,33 @@
 const express = require("express");
+const Student = require("../models/student");
 const studentRouter = express.Router();
-let students = [
-    {name:"Anil",age:21,gender:"male"},
-    {name:"Saurabh",age:21,gender:"male"},
-    {name:"Pooja",age:27,gender:"female"}
-]
-studentRouter.get("/getStudents",(req,res)=>{
+
+studentRouter.get("/getStudents",async(req,res)=>{
    try {
-     res.json(students)
+     const students = await Student.find();
+     res.send(students)
    } catch (error) {
     console.log(error);
    }
 })
 
-studentRouter.post("/addStudent",(req,res)=>{
+studentRouter.post("/addStudent",async(req,res)=>{
     try {
-        const data = req.body;
-        console.log(data);
-        students.push(data);
-        res.send("Added")
+        await Student.create(req.body)
+        res.send("Created")
     } catch (error) {
         console.log(error);
     }
 })
 
 
-studentRouter.put("/updateStudent/:name",(req,res)=>{
+studentRouter.put("/updateStudent/:id",async(req,res)=>{
     try {
-        const {name} = req.params;
-        let data = req.body;
-        console.log(name);
-        students.forEach((ele)=>{
-            if(ele.name.toLowerCase()==name.toLowerCase()){
-                ele.age=data.age;
-            }
-        })        
+       const {id}  = req.params;
+       const toBeUpdated = req.body;
+
+       await Student.findByIdAndUpdate(id,toBeUpdated)
+
         res.send("Updated")
 
     } catch (error) {
@@ -42,4 +35,17 @@ studentRouter.put("/updateStudent/:name",(req,res)=>{
     }
 })
 
+
+studentRouter.delete("/deleteStudent/:id",async(req,res)=>{
+    try {
+       const {id}  = req.params;
+
+       await Student.findByIdAndDelete(id)
+
+        res.send("Updated")
+
+    } catch (error) {
+        console.log(error);
+    }
+})
 module.exports = studentRouter;
